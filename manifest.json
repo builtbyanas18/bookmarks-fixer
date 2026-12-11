@@ -2,10 +2,10 @@
   "manifest_version": 3,
   "name": "Bookmarks Fixer",
   "short_name": "BM Fixer",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Fix messy bookmarks fast: one-click sorting, rules, duplicate and empty-folder clean-up, and save any page into the right folder.",
   "minimum_chrome_version": "116",
-  "homepage_url": "https://github.com/TasukuTech/bookmarks-fixer",
+  "homepage_url": "https://github.com/builtbyanas18/bookmarks-fixer",
   "permissions": ["bookmarks", "storage", "favicon", "activeTab"],
   "background": { "service_worker": "background.js" },
   "action": {

@@ -45,7 +45,7 @@ SUPPORTED BROWSERS
 INSTALL FROM GITHUB (LOAD UNPACKED)
 -----------------------------------
 
-1. Open https://github.com/TasukuTech/bookmarks-fixer, click Code, then Download ZIP.
+1. Open https://github.com/builtbyanas18/bookmarks-fixer, click Code, then Download ZIP.
 2. Unzip the file into a permanent folder (do not delete it later, as the browser loads the extension from there).
 3. Open your browser's extensions page:
    - Chrome:  chrome://extensions
@@ -95,4 +95,4 @@ CONTACT
 
 - Author: Anas
 - Email: techtasuku@gmail.com
-- Repository: https://github.com/TasukuTech/bookmarks-fixer
+- Repository: https://github.com/builtbyanas18/bookmarks-fixer
