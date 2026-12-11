@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Settings · Bookmarks Fixer</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="organizer.css">
+  <link rel="stylesheet" href="options.css">
+  <script src="common.js"></script>
+</head>
+<body class="opts">
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="" width="22" height="22">
+      <span class="brand-name">Bookmarks Fixer</span>
+      <span class="brand-sub">Settings</span>
+    </div>
+    <div class="top-actions">
+      <span id="saveStatus" class="save-status"><span class="dot"></span><span id="saveText">Saved automatically</span></span>
+      <button id="themeBtn" class="btn btn-icon" title="Theme" aria-label="Theme"><span class="ico" data-icon="monitor"></span></button>
+      <button id="openApp" class="btn btn-primary"><span class="ico" data-icon="external"></span><span>Open Bookmarks Fixer</span></button>
+    </div>
+  </header>
+
+  <div class="opts-scroll">
+  <main class="opts-main">
+    <section class="opt-sec">
+      <h2>Appearance</h2>
+      <div class="opt-row">
+        <div class="opt-l"><b>Theme</b><span class="muted">Light mode, dark mode, or follow your Windows setting. The sun/moon button in the top bar switches it too.</span></div>
+        <div class="seg" role="radiogroup" aria-label="Theme">
+          <label><input type="radio" name="theme" value="system"><span>System</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Dark</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="opt-sec">
+      <h2>Sorting</h2>
+      <label class="opt-row">
+        <div class="opt-l"><b>Select the next bookmark after a move</b><span class="muted">One click per bookmark. Turn off to keep your place instead.</span></div>
+        <input type="checkbox" id="autoAdvance" class="tog">
+      </label>
+      <label class="opt-row">
+        <div class="opt-l"><b>Suggest folders from rules</b><span class="muted">Shows the matching folder above Move to. Press Enter to accept.</span></div>
+        <input type="checkbox" id="suggest" class="tog">
+      </label>
+      <label class="opt-row">
+        <div class="opt-l"><b>Ask before deleting more than</b><span class="muted">0 asks every time. Deleting is always undoable with Ctrl+Z.</span></div>
+        <span class="num"><input type="number" id="confirmOver" min="0" max="999" step="1"> bookmarks</span>
+      </label>
+    </section>
+
+    <section class="opt-sec">
+      <h2>Duplicates</h2>
+      <p class="muted sec-desc">Which links count as the same. Example: <span class="mono-sm">http://www.site.com/page?utm_source=mail</span> and <span class="mono-sm">https://site.com/page</span>.</p>
+      <label class="opt-row"><div class="opt-l"><b>Ignore http vs https</b></div><input type="checkbox" id="dupIgnoreScheme" class="tog"></label>
+      <label class="opt-row"><div class="opt-l"><b>Ignore “www.”</b></div><input type="checkbox" id="dupIgnoreWww" class="tog"></label>
+      <label class="opt-row"><div class="opt-l"><b>Ignore tracking codes</b><span class="muted mono-sm">utm_*, fbclid, gclid, msclkid …</span></div><input type="checkbox" id="dupIgnoreTracking" class="tog"></label>
+    </section>
+
+    <section class="opt-sec">
+      <div class="sec-head">
+        <h2>Auto-sort rules</h2>
+        <button id="addRule" class="btn btn-secondary btn-sm"><span class="ico" data-icon="plus"></span>Add rule</button>
+      </div>
+      <p class="muted sec-desc">The first matching rule wins. Rules only suggest a folder; nothing moves until you accept it or click <b>Apply rules</b>. Tip: after moving a bookmark, click <b>Always put … here</b> in the message to add a rule.</p>
+      <div class="rules-head"><span>When</span><span>contains</span><span>put it in</span><span></span></div>
+      <div id="rules" class="rules"></div>
+      <div id="rulesEmpty" class="rules-empty muted" hidden>No rules yet. Example: link contains <span class="mono-sm">salesforce.com</span> → Client › Salesforce.</div>
+    </section>
+
+    <section class="opt-sec">
+      <h2>Keyboard shortcuts</h2>
+      <div class="opt-row">
+        <div class="opt-l"><b>Open Bookmarks Fixer</b> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>B</kbd><br><b>Save the current page</b> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>S</kbd><span class="muted">Your browser may change these if another extension uses them.</span></div>
+        <button id="shortcuts" class="btn btn-secondary btn-sm">Change shortcuts</button>
+      </div>
+    </section>
+
+    <section class="opt-sec">
+      <h2>Reset</h2>
+      <div class="opt-row">
+        <div class="opt-l"><b>Reset settings and rules</b><span class="muted">Your bookmarks are not touched.</span></div>
+        <button id="reset" class="btn btn-ghost btn-sm danger">Reset</button>
+      </div>
+    </section>
+    <p class="muted foot" id="ver"></p>
+  </main>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

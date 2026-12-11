@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <title>Save to Bookmarks Fixer</title>
+  <link rel="stylesheet" href="organizer.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="common.js"></script>
+</head>
+<body class="popup">
+  <header class="pp-head">
+    <img src="icons/icon32.png" alt="" width="20" height="20">
+    <b>Save this page</b>
+    <button id="ppTheme" class="btn btn-icon" title="Theme" aria-label="Theme"><span class="ico" data-icon="monitor"></span></button>
+    <button id="ppSettings" class="btn btn-icon" title="Settings" aria-label="Settings"><span class="ico" data-icon="settings"></span></button>
+  </header>
+
+  <div id="ppMain">
+    <div class="pp-page">
+      <input id="ppTitle" type="text" maxlength="1024" aria-label="Title" spellcheck="false">
+      <div id="ppUrl" class="pp-url mono-sm"></div>
+    </div>
+    <div id="ppNote" class="pp-note" hidden></div>
+
+    <div class="pp-body">
+      <button id="ppSuggest" class="suggest" hidden><span class="sg-label">Suggested</span><span class="sg-path" id="ppSuggestPath"></span></button>
+      <div id="ppRecentWrap" hidden>
+        <div class="mini-label">Recent</div>
+        <div id="ppRecent" class="recent"></div>
+      </div>
+      <div class="dest-search pp-search">
+        <span class="ico" data-icon="search"></span>
+        <input id="ppFind" type="search" placeholder="Find a folder" autocomplete="off" spellcheck="false" maxlength="200">
+      </div>
+      <div id="ppList" class="pp-list" role="listbox" aria-label="Folders"></div>
+    </div>
+  </div>
+
+  <div id="ppDone" class="pp-done" hidden>
+    <span class="ico" data-icon="check"></span>
+    <div><b id="ppDoneText"></b><div class="muted" id="ppDonePath"></div></div>
+    <button id="ppUndo" class="btn btn-ghost btn-sm">Undo</button>
+  </div>
+
+  <footer class="pp-foot">
+    <button id="ppOpen" class="btn btn-ghost btn-sm"><span class="ico" data-icon="external"></span>Open Bookmarks Fixer</button>
+    <button id="ppSave" class="btn btn-primary btn-sm" disabled>Save</button>
+  </footer>
+  <script src="popup.js"></script>
+</body>
+</html>

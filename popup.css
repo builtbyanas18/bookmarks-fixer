@@ -1,0 +1,24 @@
+/* Toolbar popup: reuses tokens from organizer.css */
+html, body.popup { height: auto; }
+body.popup { width: 360px; display: block; background: var(--surface); }
+.pp-head { display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line); }
+.pp-head img { border-radius: 4px; margin-right: 4px; }
+.pp-head b { flex: 1; font-size: 14px; font-weight: 650; }
+.pp-page { padding: 12px 14px 8px; }
+.pp-page input { width: 100%; height: 32px; border: 1px solid var(--line-strong); border-radius: var(--r); padding: 0 8px; background: var(--surface); outline: none; font-weight: 500; }
+.pp-page input:focus { border-color: var(--accent); }
+.pp-url { color: var(--muted); margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-note { margin: 0 14px 8px; padding: 6px 10px; border-radius: var(--r); background: var(--surface-2); color: var(--text-2); font-size: 12px; }
+.pp-note.bad { background: var(--danger-tint); color: var(--danger); }
+.pp-body { padding: 4px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+.pp-body .suggest { margin: 0; }
+.pp-search { margin: 0; }
+.pp-list { height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); padding: 4px; }
+.pp-list .fitem { height: 28px; }
+.pp-list .fitem.on { background: var(--accent-tint); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.pp-list .empty-tree { padding: 12px 8px; }
+.pp-done { display: flex; align-items: center; gap: 10px; margin: 16px 14px 4px; padding: 12px; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-tint-2); }
+.pp-done > .ico { color: var(--accent); width: 18px; height: 18px; }
+.pp-done > div { flex: 1; min-width: 0; }
+.pp-done .muted { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-foot { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; }

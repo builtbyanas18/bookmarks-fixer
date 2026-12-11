@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Bookmarks Fixer</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="organizer.css">
+  <script src="common.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon32.png" alt="" width="22" height="22">
+      <span class="brand-name">Bookmarks Fixer</span>
+      <span class="brand-sub" id="stats"></span>
+    </div>
+
+    <div class="search">
+      <span class="ico" data-icon="search"></span>
+      <input id="search" type="search" placeholder="Search, or paste a link" autocomplete="off" spellcheck="false" maxlength="2000">
+      <select id="searchIn" class="search-in" aria-label="Search in" title="Where to search">
+        <option value="all">Anywhere</option>
+        <option value="title">Title</option>
+        <option value="url">Link</option>
+        <option value="folder">Folder</option>
+      </select>
+      <kbd>/</kbd>
+    </div>
+
+    <div class="top-actions">
+      <span id="saveStatus" class="save-status" title="Every change is applied to your browser bookmarks instantly. There is no Save button.">
+        <span class="dot"></span><span id="saveText">Changes apply instantly</span>
+      </span>
+      <button id="ioBtn" class="btn btn-secondary" title="Back up, or move bookmarks to another browser"><span class="ico" data-icon="transfer"></span><span class="lbl">Import / Export</span></button>
+      <button id="newFolderTop" class="btn btn-primary"><span class="ico" data-icon="folderPlus"></span><span class="lbl">New folder</span></button>
+      <button id="themeBtn" class="btn btn-icon" title="Theme" aria-label="Theme"><span class="ico" data-icon="monitor"></span></button>
+      <button id="helpBtn" class="btn btn-icon" title="Shortcuts (?)" aria-label="Shortcuts"><span class="ico" data-icon="keyboard"></span></button>
+      <button id="settingsBtn" class="btn btn-icon" title="Settings and rules" aria-label="Settings"><span class="ico" data-icon="settings"></span></button>
+      <button id="aboutBtn" class="btn btn-icon" title="About Bookmarks Fixer" aria-label="About"><span class="ico" data-icon="info"></span></button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden>
+    <span>There is no Save button. Moves, renames and new folders go straight into your browser bookmarks. Press <kbd>Ctrl</kbd> <kbd>Z</kbd> to undo.</span>
+    <button id="bannerClose" class="btn btn-ghost btn-sm">Dismiss</button>
+  </div>
+
+  <main>
+    <aside class="pane" id="sourcePane" aria-label="Browse">
+      <div class="pane-head">Browse</div>
+      <div class="tree-wrap">
+        <div class="scroll-zone up" data-scroll="-1" data-for="source" aria-hidden="true" hidden><span class="ico" data-icon="chevron"></span>Scroll up</div>
+        <div id="source" class="tree"></div>
+        <div class="scroll-zone down" data-scroll="1" data-for="source" aria-hidden="true" hidden><span class="ico" data-icon="chevron"></span>Scroll down</div>
+      </div>
+    </aside>
+
+    <section class="pane list" id="listPane" aria-label="Bookmarks">
+      <div class="list-head" id="listHead">
+        <label class="selall" title="Select all (Ctrl+A)"><input id="selectAll" type="checkbox" aria-label="Select all"></label>
+        <div class="lh-default">
+          <select id="viewSelect" class="view-select" aria-label="Show"></select>
+          <div class="list-title">
+            <span id="viewTitle" class="view-title"></span>
+            <span id="viewSub" class="view-sub"></span>
+          </div>
+          <div id="headActs" class="head-acts"></div>
+          <label class="switch" id="includeSubWrap" title="Also show bookmarks inside subfolders">
+            <input id="includeSub" type="checkbox"><span class="track"><span class="thumb"></span></span>
+            Subfolders
+          </label>
+        </div>
+        <div class="lh-bulk">
+          <span id="bulkCount" class="bulk-count"></span>
+          <span class="bulk-hint">Choose a folder to move them</span>
+          <button id="bulkNew" class="btn btn-ghost btn-sm"><span class="ico" data-icon="folderPlus"></span><span>New folder</span></button>
+          <button id="bulkDelete" class="btn btn-ghost btn-sm danger"><span class="ico" data-icon="trash"></span><span>Delete</span></button>
+          <button id="bulkClear" class="btn btn-ghost btn-sm" title="Clear selection (Esc)">Clear</button>
+        </div>
+      </div>
+      <div id="rows" class="rows" role="listbox" aria-multiselectable="true"></div>
+    </section>
+
+    <aside class="pane" id="destPane" aria-label="Move to">
+      <div class="pane-head"><span id="destTitle">Move to</span></div>
+      <div class="dest-search">
+        <span class="ico" data-icon="search"></span>
+        <input id="destSearch" type="search" placeholder="Find a folder" autocomplete="off" spellcheck="false" maxlength="200">
+        <kbd title="Press M, type, then Enter to move">M</kbd>
+      </div>
+      <button id="suggest" class="suggest" hidden title="Suggested by a rule. Press Enter to accept.">
+        <span class="sg-label">Suggested</span>
+        <span class="sg-path" id="suggestPath"></span>
+        <kbd>Enter</kbd>
+      </button>
+      <div id="recentWrap" class="recent-wrap">
+        <div class="mini-label">Recent</div>
+        <div id="recent" class="recent"></div>
+      </div>
+      <div class="tree-wrap">
+        <div class="scroll-zone up" data-scroll="-1" data-for="dest" aria-hidden="true" hidden><span class="ico" data-icon="chevron"></span>Scroll up</div>
+        <div id="dest" class="tree"></div>
+        <div class="scroll-zone down" data-scroll="1" data-for="dest" aria-hidden="true" hidden><span class="ico" data-icon="chevron"></span>Scroll down</div>
+      </div>
+      <div id="trash" class="trash-zone" data-trash="1" hidden><span class="ico" data-icon="trash"></span><span id="trashText">Drop here to delete</span></div>
+      <button id="newFolderSide" class="new-folder-row"><span class="ico" data-icon="plus"></span>New folder</button>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button id="toastAct" class="toast-btn" hidden></button>
+    <button id="toastUndo" class="toast-btn">Undo</button>
+  </div>
+
+  <!-- New folder / rename / edit -->
+  <div id="dialog" class="overlay" hidden>
+    <form id="dialogForm" class="modal" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" novalidate>
+      <h2 id="dlgTitle"></h2>
+      <p id="dlgDesc" class="muted mono-sm"></p>
+      <label id="dlgParentWrap" class="field">
+        <span>Create inside</span>
+        <select id="dlgParent"></select>
+      </label>
+      <label class="field">
+        <span id="dlgLabel">Name</span>
+        <input id="dlgInput" type="text" autocomplete="off" maxlength="1024">
+      </label>
+      <label id="dlgUrlWrap" class="field">
+        <span>Link</span>
+        <input id="dlgUrl" type="text" autocomplete="off" spellcheck="false" maxlength="16384" class="mono-in">
+      </label>
+      <div id="dlgErr" class="error" hidden></div>
+      <div class="modal-actions">
+        <button type="button" id="dlgCancel" class="btn btn-ghost">Cancel</button>
+        <button type="submit" id="dlgOk" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Folder clean-up -->
+  <div id="cleanup" class="overlay" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-label="Clean up folders">
+      <div class="io-head">
+        <h2>Clean up folders</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-cu="empty" role="tab">Empty <span id="cuEmptyN" class="tab-n"></span></button>
+          <button class="tab" data-cu="same" role="tab">Same name <span id="cuSameN" class="tab-n"></span></button>
+        </div>
+      </div>
+      <section id="cuEmpty" class="tabpane">
+        <p class="muted">Folders with no bookmarks inside, including ones that only hold other empty folders.</p>
+        <div id="cuEmptyList" class="cu-list"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost cu-close">Close</button>
+          <button type="button" id="cuEmptyGo" class="btn btn-danger">Delete selected</button>
+        </div>
+      </section>
+      <section id="cuSame" class="tabpane" hidden>
+        <p class="muted">Folders with the same name in the same place. Merging moves everything into the first one and removes the others.</p>
+        <div id="cuSameList" class="cu-list"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost cu-close">Close</button>
+          <button type="button" id="cuSameGo" class="btn btn-primary">Merge all</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Import / Export -->
+  <div id="io" class="overlay" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-label="Import or export">
+      <div class="io-head">
+        <h2>Import / Export</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="export" role="tab">Export</button>
+          <button class="tab" data-tab="import" role="tab">Import</button>
+        </div>
+      </div>
+      <section id="tabExport" class="tabpane">
+        <p class="muted">Save your bookmarks to a file, then import that file with Bookmarks Fixer in another browser. Folders, subfolders and order are kept.</p>
+        <label class="field">
+          <span>What to export</span>
+          <select id="exScope"></select>
+        </label>
+        <div class="field">
+          <span>Format</span>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="exFmt" value="json" checked>
+              <div><b>Bookmarks Fixer (.json)</b><span class="muted">Best for moving between browsers with Bookmarks Fixer installed.</span></div></label>
+            <label class="choice"><input type="radio" name="exFmt" value="html">
+              <div><b>Standard bookmarks (.html)</b><span class="muted">Opens in any browser's built-in import, including Firefox and Safari.</span></div></label>
+          </div>
+        </div>
+        <dl id="exSummary" class="summary"></dl>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost io-close">Close</button>
+          <button type="button" id="exGo" class="btn btn-primary"><span class="ico" data-icon="download"></span>Download</button>
+        </div>
+      </section>
+      <section id="tabImport" class="tabpane" hidden>
+        <label id="drop" class="dropzone">
+          <input id="imFile" type="file" accept=".json,.html,.htm,application/json,text/html" hidden>
+          <b>Choose a file, or drop it here</b>
+          <span class="muted">Bookmarks Fixer .json, or a bookmarks .html from any browser. Max 25 MB.</span>
+        </label>
+        <div id="imPreview" hidden>
+          <div class="file-card">
+            <span class="ico" data-icon="file"></span>
+            <div class="fc-main"><b id="imName"></b><div class="muted" id="imMeta"></div></div>
+            <button type="button" id="imChange" class="btn btn-ghost btn-sm">Change</button>
+          </div>
+          <div id="imWarn" class="warn" hidden></div>
+          <div class="mini-label">Contents</div>
+          <div id="imTree" class="im-tree"></div>
+          <div class="field">
+            <span>Where to put it</span>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="imMode" value="same" checked>
+                <div><b>Same places as the original</b><span class="muted" id="imSameDesc">Bar items go to your bar, other items to Other. Folders with the same name are combined and existing links are not added twice.</span></div></label>
+              <label class="choice"><input type="radio" name="imMode" value="folder">
+                <div><b>Inside a new folder</b><span class="muted">Keeps the import separate, in a new folder inside <span id="imOtherName">Other favorites</span>.</span></div></label>
+            </div>
+          </div>
+        </div>
+        <div id="imProgress" class="progress" hidden><div class="bar"><div id="imBar"></div></div><span id="imProgText"></span></div>
+        <div id="imError" class="error" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost io-close">Close</button>
+          <button type="button" id="imGo" class="btn btn-primary" disabled><span class="ico" data-icon="upload"></span><span class="lbl">Import</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Confirm -->
+  <div id="confirm" class="overlay" hidden>
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+      <h2 id="cfTitle"></h2>
+      <p id="cfDesc" class="muted"></p>
+      <ul id="cfList" class="cf-list"></ul>
+      <div class="modal-actions">
+        <button type="button" id="cfCancel" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="cfOk" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About -->
+  <div id="about" class="overlay" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-label="About">
+      <div class="about-head">
+        <img src="icons/icon48.png" alt="" width="40" height="40">
+        <div>
+          <h2>Bookmarks Fixer</h2>
+          <div class="muted mono-sm" id="aboutVersion"></div>
+        </div>
+      </div>
+      <p>Sort browser bookmarks into folders quickly. Pick a bookmark, click the folder it belongs in, and the next one is picked for you.</p>
+      <h3>Features</h3>
+      <ul class="plain-list">
+        <li>Move bookmarks and folders by click, drag, folder search or number keys</li>
+        <li>Rules that suggest (or apply) the right folder for a site</li>
+        <li>Duplicates: keep one copy of each link in one click</li>
+        <li>Find and delete empty folders; merge folders with the same name</li>
+        <li>Sort a folder A–Z, or drag bookmarks into your own order</li>
+        <li>Edit a bookmark's title and link</li>
+        <li>Save the page you're on into a folder from the toolbar</li>
+        <li>Light and dark mode</li>
+        <li>Export and import with folders and order intact; undo with <kbd>Ctrl</kbd> <kbd>Z</kbd></li>
+      </ul>
+      <h3>Browsers</h3>
+      <table class="kv">
+        <tr><td>Microsoft Edge, Google Chrome, Brave</td><td>Supported</td></tr>
+        <tr><td>Opera, Vivaldi</td><td>Should work (Chromium)</td></tr>
+        <tr><td>Firefox, Safari, mobile browsers</td><td class="muted">Not supported</td></tr>
+      </table>
+      <h3>Privacy and security</h3>
+      <ul class="plain-list">
+        <li>No server, no account, no analytics. Nothing leaves your browser.</li>
+        <li>Permissions: bookmarks, local storage, site icons, and the current tab only when you click the toolbar button.</li>
+        <li>No access to the pages you visit. Other extensions and websites can't talk to it.</li>
+        <li>Script links (<span class="mono-sm">javascript:</span>, <span class="mono-sm">data:</span>) are never imported, saved or opened.</li>
+      </ul>
+      <h3>Install on Chrome, Brave, Opera or Vivaldi</h3>
+      <p class="muted about-note">Bookmarks Fixer is published on Microsoft Edge Add-ons. For other Chromium browsers, load it from GitHub:</p>
+      <ol class="how about-steps">
+        <li>Open the <a href="https://github.com/TasukuTech/bookmarks-fixer/tree/main" target="_blank" rel="noopener noreferrer">Bookmarks Fixer GitHub page</a>, click <b>Code</b>, then <b>Download ZIP</b>.</li>
+        <li>Unzip the file to a folder you'll keep (don't delete it later, the browser loads the extension from there).</li>
+        <li>Open the extensions page: <span class="mono-sm">chrome://extensions</span> (Brave: <span class="mono-sm">brave://extensions</span>, Opera: <span class="mono-sm">opera://extensions</span>, Vivaldi: <span class="mono-sm">vivaldi://extensions</span>).</li>
+        <li>Turn on <b>Developer mode</b>.</li>
+        <li>Click <b>Load unpacked</b> and choose the unzipped folder (the one that contains <span class="mono-sm">manifest.json</span>).</li>
+        <li>Pin Bookmarks Fixer to the toolbar and press <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>B</kbd> to open it.</li>
+      </ol>
+      <h3>Contact</h3>
+      <table class="kv">
+        <tr><td>Questions, bugs or ideas</td><td><a href="mailto:techtasuku@gmail.com">techtasuku@gmail.com</a></td></tr>
+        <tr><td>Source code and downloads</td><td><a href="https://github.com/TasukuTech/bookmarks-fixer/tree/main" target="_blank" rel="noopener noreferrer">GitHub</a></td></tr>
+      </table>
+      <p class="about-credit">Made by <b>Anas</b></p>
+      <div class="modal-actions"><button id="aboutClose" class="btn btn-primary">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Help -->
+  <div id="help" class="overlay" hidden>
+    <div class="modal wide" role="dialog" aria-modal="true" aria-label="How to use">
+      <h2>How it works</h2>
+      <ol class="how">
+        <li><b>Click a bookmark</b> in the middle list.</li>
+        <li><b>Click a folder</b> on the right. It moves there.</li>
+        <li>The next bookmark is already selected. Keep clicking folders.</li>
+      </ol>
+      <p class="muted">Drag folders onto other folders to move them, or onto the bin to delete them. Open a folder with Subfolders off to drag bookmarks into your own order.</p>
+      <table class="keys">
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move through bookmarks (<kbd>Shift</kbd> extends selection)</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Accept the suggested folder (or find a folder)</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Find a folder, then <kbd>Enter</kbd> to move</td></tr>
+        <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Move to a recent folder</td></tr>
+        <tr><td><kbd>N</kbd></td><td>New folder (selected bookmarks go into it)</td></tr>
+        <tr><td><kbd>Ctrl</kbd> / <kbd>Shift</kbd> + click</td><td>Add to selection / select a range</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>A</kbd> · <kbd>Space</kbd> · <kbd>Esc</kbd></td><td>Select all · toggle one · clear</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd></td><td>Undo</td></tr>
+        <tr><td><kbd>Delete</kbd></td><td>Delete selected</td></tr>
+        <tr><td><kbd>F2</kbd> · <kbd>O</kbd></td><td>Edit title and link · open in background tab</td></tr>
+        <tr><td><kbd>T</kbd></td><td>Switch theme: System → Light → Dark</td></tr>
+        <tr><td><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>S</kbd></td><td>Save the current page into a folder (any tab)</td></tr>
+        <tr><td><kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>B</kbd></td><td>Open Bookmarks Fixer (any tab)</td></tr>
+      </table>
+      <div class="modal-actions"><button id="helpClose" class="btn btn-primary">Got it</button></div>
+    </div>
+  </div>
+
+  <script src="organizer.js"></script>
+  <script src="io.js"></script>
+</body>
+</html>
